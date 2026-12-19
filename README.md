@@ -1,29 +1,26 @@
 # JoZo Games
 
-The static website for the JoZo Games studio.
+The static English website for JoZo Games, a studio focused on puzzle games.
 
-Website: https://jozo.games
-
+Website: https://jozo.games/
 Contact: hello@jozo.games
 
 ## Publishing
 
-GitHub Pages publishes the root of the `main` branch. There is no build step and no package installation. Changes pushed to `main` are published automatically.
+GitHub Pages publishes the root of the main branch with no build step. The CNAME file sets jozo.games; DNS is managed in Cloudflare. Preserve the app-ads.txt file and existing game privacy/terms routes when updating the studio home page.
 
-The `CNAME` file sets the custom domain to `jozo.games`. DNS is managed separately in Cloudflare.
+## Current presentation
 
-## Files
+- Up to Eat?, Marble Tracks and the award-winning board game Orbito.
+- High-resolution Jozee medal dance in the hero, at the approved 15% smaller size.
+- Current native idle gestures beside Up to Eat? and a continuous vector star/marble illustration beside Marble Tracks.
+- No animation beside the contact section. Footer year: 2027.
+- Native scrolling, responsive layout, reduced-motion support and animation suspension in hidden tabs or outside the viewport.
 
-- `index.html`: content and SVG illustrations.
-- `style.css`: responsive layout and typography.
-- `main.js`: scroll-driven illustration motion in normal document flow, with counterclockwise orbiting balls and reduced-motion support.
-- `assets/`: studio wordmark, favicon, locally hosted font, and Orbito product photograph.
-- `.nojekyll`: serves the files without Jekyll processing.
+## Files and assets
 
-The site uses no third-party scripts, analytics, cookies, or backend. Contact links open the visitor's email application. Reduced-motion preferences are respected.
+index.html contains the content, style.css the layout, main.js the sprite player, marble-motion.js the vector simulation, and assets/jozee-clips.js the animation metadata. Runtime assets are local; there are no external scripts, analytics, cookies or backend.
 
-## Assets
+The studio wordmark and Jozee artwork are original game assets. The high-resolution dance was rendered from the original vector animation at 620x710 and padded to 620x712, preserving the original 72-frame timing. The sprite sheet packs occupied pixels with transparent padding. The Up to Eat? board is an actual introductory puzzle presented with the game's renderer. Orbito uses a generated transparent illustration. The Fredoka font is distributed under the included SIL Open Font License.
 
-The studio wordmark is the original JoZo Games artwork. The Fredoka font is distributed under the SIL Open Font License, included in `assets/fredoka-OFL.txt`. The illustrations are abstract studies inspired by the games, not playable puzzles.
-
-The Orbito product photograph is from FlexiQ's official product page and is credited on the site: https://flexiqgames.com/wp-content/uploads/2023/03/230208-FlexiQ-FXG502-Orbito-WS1-HR-5-logos.jpg
+Local checks: node --check main.js; node --check marble-motion.js; node --check assets/jozee-clips.js; git diff --check. Verify local asset references and the deployed asset bytes when publishing. Historical review and rendering tools are kept outside this production repository.
