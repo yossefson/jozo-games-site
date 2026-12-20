@@ -589,10 +589,7 @@ const JozeeClips = {
     "loop": true
   },
   "snack": {
-    "src": "assets/jozee-idle.webp",
-    "width": 155,
-    "height": 178,
-    "columns": 12,
+    "vector": true,
     "frames": 432,
     "duration": 18000,
     "rest": 0,

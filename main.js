@@ -5,20 +5,18 @@
   const ready=actor=>actor.visible&&actor.loaded&&!actor.done;
   function paint(actor){
     if(!actor.loaded)return;
-    const {canvas,ctx,clip,images}=actor;
-    {
-      const frame=reduced.matches?clip.rest:Math.floor((actor.elapsed%clip.duration)/clip.duration*clip.frames);
-      if(frame===actor.drawn)return;
+    const {canvas,ctx,clip}=actor;
+    const frame=reduced.matches?clip.rest:Math.floor((actor.elapsed%clip.duration)/clip.duration*clip.frames);
+    if(frame===actor.drawn)return;
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    if(clip.vector){
+      drawJozeeIdle(ctx,frame*clip.duration/clip.frames);
+    }else{
       const scale=Math.min(canvas.width/clip.width,canvas.height/clip.height),width=clip.width*scale,height=clip.height*scale;
-      ctx.clearRect(0,0,canvas.width,canvas.height);
-      if(clip.rects){
-        const [x,y,w,h,left,top]=clip.rects[frame];
-        ctx.drawImage(images[clip.src],x,y,w,h,(canvas.width-width)/2+left*scale,canvas.height-height+top*scale,w*scale,h*scale);
-      }else{
-        ctx.drawImage(images[clip.src],frame%clip.columns*clip.width,Math.floor(frame/clip.columns)*clip.height,clip.width,clip.height,(canvas.width-width)/2,canvas.height-height,width,height);
-      }
-      actor.drawn=frame;
+      const [x,y,w,h,left,top]=clip.rects[frame];
+      ctx.drawImage(actor.image,x,y,w,h,(canvas.width-width)/2+left*scale,canvas.height-height+top*scale,w*scale,h*scale);
     }
+    actor.drawn=frame;
     const stage=canvas.closest('.jozy-stage'),fallback=stage.querySelector('.jozy-fallback');
     if(fallback){fallback.hidden=true;fallback.style.display='none';}
     stage.classList.add('is-ready');
@@ -37,30 +35,50 @@
     request=0;last=null;
     if(!reduced.matches&&!document.hidden&&actors.some(ready))request=requestAnimationFrame(frame);
   }
+  function sizePortrait(actor){
+    const {canvas}=actor;
+    const density=Math.max(2,window.devicePixelRatio||1);
+    const width=Math.round(canvas.clientWidth*density);
+    const height=Math.round(canvas.clientHeight*density);
+    if(!width||!height||(canvas.width===width&&canvas.height===height))return;
+    canvas.width=width;
+    canvas.height=height;
+    actor.drawn=-1;
+    if(actor.visible)paint(actor);
+  }
   function load(actor){
-    if(actor.loading)return;
-    actor.loading=true;actor.images={};
-    const clips=[actor.clip];
-    let remaining=clips.length;
-    for(const clip of clips){
-      const image=new Image();
-      image.onload=()=>{
-        const width=clip.imageWidth||clip.columns*clip.width,height=clip.imageHeight||Math.ceil(clip.frames/clip.columns)*clip.height;
-        if(image.naturalWidth<width||image.naturalHeight<height)return;
-        actor.images[clip.src]=image;
-        if(--remaining===0){actor.loaded=true;paint(actor);sync();}
-      };
-      image.onerror=()=>{
-        actor.loading=false;
-        const fallback=actor.canvas.closest('.jozy-stage').querySelector('.jozy-fallback');
-        if(fallback)fallback.style.visibility='visible';
-      };image.src=clip.src;
+    if(actor.loaded||actor.loading)return;
+    const {clip}=actor;
+    if(clip.vector){
+      if(typeof drawJozeeIdle!=='function')return;
+      sizePortrait(actor);
+      actor.loaded=true;
+      paint(actor);
+      sync();
+      return;
     }
+    actor.loading=true;
+    const image=new Image();
+    image.onload=()=>{
+      actor.loading=false;
+      if(image.naturalWidth<clip.imageWidth||image.naturalHeight<clip.imageHeight)return;
+      actor.image=image;
+      actor.loaded=true;
+      paint(actor);
+      sync();
+    };
+    image.onerror=()=>{actor.loading=false;};
+    image.src=clip.src;
   }
   for(const canvas of document.querySelectorAll('.jozy-canvas')){
     const ctx=canvas.getContext('2d'),clip=JozeeClips[canvas.dataset.scene];
     if(ctx&&clip){
       const actor={canvas,ctx,clip,elapsed:0,drawn:-1,done:false,visible:false,loaded:false};actors.push(actor);
+      if(clip.vector){
+        const resize=()=>sizePortrait(actor);
+        window.addEventListener('resize',resize);
+        if('ResizeObserver' in window)new ResizeObserver(resize).observe(canvas);
+      }
     }
   }
   reduced.addEventListener('change',()=>{
